@@ -96,9 +96,9 @@ Mnemonic for develop.
         documented-symbols)
     (terpri)
     (when (documentation (find-package package) t)
-      (format t "~&~A > Package~% ~<~A~%~%~>"
+      (format t "~&~A > Package~%~A~%~%"
               package
-              (documentation (find-package package) t)))
+              (indent-lines (documentation (find-package package) t))))
     (print-asdf-description package)
     (do-external-symbols (sym package)
       (if (some (lambda (doctype) (documentation sym doctype))
@@ -312,20 +312,20 @@ Includes variable, function, type, compiler macro, method
   (let ((*print-case* :downcase))
     (dolist (type *documentation-types*)
       (when (documentation symbol type)
-	(if (member type '(compiler-macro function setf
-			   #-clisp method-combination))
-	    (format t "~&(~:@(~A~)~@[~{ ~A~}~]) > ~A~% ~<~A~%~%~>"
-		    symbol
-		    (when #1=(arglist symbol)
-			  (if (consp #1#) #1# (list #1#)))
-		    (if (macro-function symbol)
-			'macro
-			type)
-		    (documentation symbol type))
-	    (format t "~&~A > ~A~% ~<~A~%~%~>"
-		    symbol
-		    type
-		    (documentation symbol type)))))))
+        (if (member type '(compiler-macro function setf
+                           #-clisp method-combination))
+            (format t "~&(~:@(~A~)~@[~{ ~A~}~]) > ~A~%~A~%~%"
+                    symbol
+                    (when #1=(arglist symbol)
+                          (if (consp #1#) #1# (list #1#)))
+                    (if (macro-function symbol)
+                        'macro
+                        type)
+                    (indent-lines (documentation symbol type)))
+            (format t "~&~A > ~A~%~A~%~%"
+                    symbol
+                    type
+                    (indent-lines (documentation symbol type))))))))
 
 ;;;; Miscellaneous
 
