@@ -1,5 +1,4 @@
 ;;;; utils.lisp
-
 (in-package #:repl-utilities)
 
 ;;;; Readtable for this file and repl-utilities.lisp
@@ -146,6 +145,23 @@ conditionally read forms."
       (if (funcall test elt)
           (push elt pass)
           (push elt fail)))))
+
+(defun write-lines-prefixed (str stream &key (prefix ""))
+  (let ((curr-pos 0))
+    (loop
+      (let ((next-nl (position #\Newline str :start curr-pos)))
+        (write-string prefix stream)
+        (write-string (subseq str curr-pos next-nl) stream)
+        (terpri stream)
+        (unless next-nl
+          (return-from write-lines-prefixed))
+        (let ((next-pos (1+ next-nl)))
+          (when (<= (length str) next-pos)
+            (return-from write-lines-prefixed))
+          (setf curr-pos next-pos))))))
+
+(defun indent-lines (str)
+  (with-output-to-string (s) (write-lines-prefixed str s :prefix " ")))
 
 ;;;; Portability
 
